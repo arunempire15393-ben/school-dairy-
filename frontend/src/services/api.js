@@ -3,7 +3,7 @@ import { auth } from '../config/firebase';
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  timeout: 15000,
+     timeout: 60000,
 });
 
 api.interceptors.request.use(async (config) => {
