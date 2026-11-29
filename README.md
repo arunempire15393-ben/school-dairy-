@@ -175,11 +175,11 @@ Open `http://localhost:5173`.
 
 `node seed.js` creates these accounts. The passwords are defined in `backend/seed.js`. **Change them before any real use.**
 
-| Role | Email |
+| Role | Email | password 
 |---|---|
-| Teacher | `teacher@school.com` |
-| Student | `alex@school.com` |
-| Parent | `parent@school.com` (linked to Alex) |
+| Teacher | `teacher@school.com` | Teacher123 |
+| Student | `alex@school.com` |  Student123 |
+| Parent | `parent@school.com` (linked to Alex) | Parent123 |
 
 Quick demo flow:
 
