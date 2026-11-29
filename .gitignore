@@ -1,0 +1,40 @@
+ 
+ # Dependencies
+node_modules/
+
+# Environment files (real keys). Keep the .env.example files.
+.env
+.env.*
+!.env.example
+
+# Firebase / Google private keys
+*firebase-adminsdk*.json
+serviceAccount*.json
+*.pem
+*.key
+
+# Build output
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+.npm/
+
+# Vite and caches
+.vite/
+.eslintcache
+*.tsbuildinfo
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
