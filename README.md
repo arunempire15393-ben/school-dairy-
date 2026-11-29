@@ -1,4 +1,4 @@
-# school-dairy-
+
 # Smart School Connect
 
 An AI-powered school communication platform for **students, teachers and parents**. Teachers assign homework and message parents, students track their tasks, parents follow their child's progress, and everyone gets a built-in AI assistant.
