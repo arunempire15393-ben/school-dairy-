@@ -171,23 +171,24 @@ Open `http://localhost:5173`.
 
 ---
 
-## Demo accounts
+ ## Demo accounts
 
-`node seed.js` creates these accounts. The passwords are defined in `backend/seed.js`. **Change them before any real use.**
+`node seed.js` creates these accounts. The passwords are defined in `backend/seed.js`.
 
-| Role | Email | password 
-|---|---|
-| Teacher | `teacher@school.com` | Teacher123 |
-| Student | `alex@school.com` |  Student123 |
-| Parent | `parent@school.com` (linked to Alex) | Parent123 |
+| Role | Email | Password |
+|---|---|---|
+| Teacher | teacher@school.com | Teacher123 |
+| Student | alex@school.com | Student123 |
+| Parent | parent@school.com (linked to Alex) | Parent123 |
 
-Quick demo flow:
+> These are demo accounts for testing only. Change the passwords in `backend/seed.js` and run `node seed.js` again before any real use.
 
-1. Sign in as the teacher and add homework for Grade `8`.
-2. Sign in as Alex. The bell shows a notification. Mark the homework done.
-3. Sign in as the parent. The progress bar and Done status appear.
-4. As the teacher, write a rough message, click **Improve with AI**, review it, then send it.
+### Quick demo flow
 
+1. Sign in as the **teacher** and add homework for Grade `8`.
+2. Sign in as **Alex**. The bell shows a notification. Mark the homework done.
+3. Sign in as the **parent**. The progress bar and Done status appear.
+4. As the **teacher**, write a rough message, click **Improve with AI**, review it, then send it.
 ---
 
 ## API overview
