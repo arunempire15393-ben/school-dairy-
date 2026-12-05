@@ -19,8 +19,7 @@ async function create(req, res) {
 }
 
 async function list(req, res) {
-  const items = await service.listHomework(req.user);
-  res.json(items);
+  res.json(await service.listHomework(req.user));
 }
 
 async function setStatus(req, res) {
@@ -35,8 +34,19 @@ async function setStatus(req, res) {
   if (!result) return res.status(404).json({ message: 'Homework not found.' });
   res.json(result);
 }
-async function children(req, res) {
-  const result = await service.listForParent(req.user);
+
+async function progress(req, res) {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({ message: 'Invalid homework id.' });
+  }
+  const result = await service.getProgress(req.user, id);
+  if (!result) return res.status(404).json({ message: 'Homework not found.' });
   res.json(result);
 }
- module.exports = { create, list, setStatus, children };
+
+async function children(req, res) {
+  res.json(await service.listForParent(req.user));
+}
+
+module.exports = { create, list, setStatus, progress, children };

@@ -1,17 +1,19 @@
  import { useEffect, useState } from 'react';
- import ChildrenHomework from './ChildrenHomework';
-import { Link } from 'react-router-dom';
 import {
   Alert, Box, Button, Card, Chip, CircularProgress,
   TextField, ToggleButton, ToggleButtonGroup, Typography,
 } from '@mui/material';
 import { useAuth } from '../auth/AuthContext';
+import { useAlert } from '../../shared/components/AlertProvider';
 import { getHomework, createHomework, setHomeworkStatus } from './homework.service';
+import ChildrenHomework from './ChildrenHomework';
+import ProgressList from './ProgressList';
 
 const emptyForm = { title: '', subject: '', grade: '8', dueDate: '' };
 
 export default function HomeworkPage() {
   const { user } = useAuth();
+  const { show } = useAlert();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -19,6 +21,7 @@ export default function HomeworkPage() {
   const [saving, setSaving] = useState(false);
   const [filter, setFilter] = useState('all');
   const [busyId, setBusyId] = useState('');
+  const [openId, setOpenId] = useState('');
 
   async function load() {
     try {
@@ -30,8 +33,12 @@ export default function HomeworkPage() {
   }
 
   useEffect(() => {
-    load();
-  }, []);
+    if (user.role === 'parent') {
+      setLoading(false);
+    } else {
+      load();
+    }
+  }, [user.role]);
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -44,6 +51,7 @@ export default function HomeworkPage() {
     setError('');
     try {
       await createHomework(form);
+      show('Homework added.');
       setForm(emptyForm);
       await load();
     } catch (err) {
@@ -66,102 +74,109 @@ export default function HomeworkPage() {
     setBusyId('');
   }
 
-  const isStudent = user.role === 'student';
-  const visible = items.filter((h) => filter === 'all' || h.status === filter);
-    if (user.role === 'parent') {
+  if (user.role === 'parent') {
     return (
-      <Box sx={{ minHeight: '100vh', p: 3 }}>
-        <Box sx={{ maxWidth: 600, mx: 'auto' }}>
-          <Button component={Link} to="/dashboard" sx={{ mb: 2 }}>
-            Back
-          </Button>
-          <Typography variant="h5" fontWeight={700} sx={{ mb: 2 }}>
-            My child's homework
-          </Typography>
-          <ChildrenHomework />
-        </Box>
+      <Box>
+        <Typography variant="h5" sx={{ mb: 2 }}>My child's homework</Typography>
+        <ChildrenHomework />
       </Box>
     );
   }
 
+  const isStudent = user.role === 'student';
+  const isTeacher = user.role === 'teacher';
+  const visible = items.filter((h) => filter === 'all' || h.status === filter);
+
   return (
-    <Box sx={{ minHeight: '100vh', p: 0}}>
-      <Box sx={{ maxWidth: 600, mx: 'auto' }}>
-        
-       
-        <Typography variant="h5" fontWeight={700} sx={{ mb: 2 }}>
-          Homework
-        </Typography>
+    <Box>
+      <Typography variant="h5" sx={{ mb: 2 }}>Homework</Typography>
 
-        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-        {user.role === 'teacher' && (
-          <Card sx={{ p: 3, mb: 3 }}>
-            <Typography fontWeight={600}>Add homework</Typography>
-            <form onSubmit={handleSubmit}>
-              <TextField label="Title" name="title" value={form.title} onChange={handleChange} fullWidth required margin="dense" />
-              <TextField label="Subject" name="subject" value={form.subject} onChange={handleChange} fullWidth required margin="dense" />
-              <TextField label="Grade" name="grade" value={form.grade} onChange={handleChange} fullWidth required margin="dense" />
-              <TextField
-                label="Due date" name="dueDate" type="date"
-                value={form.dueDate} onChange={handleChange}
-                fullWidth required margin="dense"
-                slotProps={{ inputLabel: { shrink: true } }}
-              />
-              <Button type="submit" variant="contained" disabled={saving} sx={{ mt: 2 }}>
-                {saving ? 'Saving...' : 'Add homework'}
-              </Button>
-            </form>
-          </Card>
-        )}
+      {isTeacher && (
+        <Card sx={{ p: 3, mb: 3 }}>
+          <Typography fontWeight={600}>Add homework</Typography>
+          <form onSubmit={handleSubmit}>
+            <TextField label="Title" name="title" value={form.title} onChange={handleChange} fullWidth required margin="dense" />
+            <TextField label="Subject" name="subject" value={form.subject} onChange={handleChange} fullWidth required margin="dense" />
+            <TextField label="Grade" name="grade" value={form.grade} onChange={handleChange} fullWidth required margin="dense" />
+            <TextField
+              label="Due date" name="dueDate" type="date"
+              value={form.dueDate} onChange={handleChange}
+              fullWidth required margin="dense"
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+            <Button type="submit" variant="contained" disabled={saving} sx={{ mt: 2 }}>
+              {saving ? 'Saving...' : 'Add homework'}
+            </Button>
+          </form>
+        </Card>
+      )}
 
-        {isStudent && (
-          <ToggleButtonGroup
-            value={filter}
-            exclusive
-            size="small"
-            onChange={(e, value) => value && setFilter(value)}
-            sx={{ mb: 2 }}
-          >
-            <ToggleButton value="all">All</ToggleButton>
-            <ToggleButton value="pending">Pending</ToggleButton>
-            <ToggleButton value="completed">Completed</ToggleButton>
-          </ToggleButtonGroup>
-        )}
+      {isStudent && (
+        <ToggleButtonGroup
+          value={filter}
+          exclusive
+          size="small"
+          onChange={(e, value) => value && setFilter(value)}
+          sx={{ mb: 2 }}
+        >
+          <ToggleButton value="all">All</ToggleButton>
+          <ToggleButton value="pending">Pending</ToggleButton>
+          <ToggleButton value="completed">Completed</ToggleButton>
+        </ToggleButtonGroup>
+      )}
 
-        {loading && <CircularProgress />}
+      {loading && <CircularProgress />}
 
-        {!loading && visible.length === 0 && (
-          <Typography color="text.secondary">No homework here.</Typography>
-        )}
+      {!loading && visible.length === 0 && (
+        <Typography color="text.secondary">No homework here.</Typography>
+      )}
 
-        {visible.map((h) => (
-          <Card key={h._id} sx={{ p: 2, mb: 1.5 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
-              <Box>
-                <Typography fontWeight={600}>{h.subject} - {h.title}</Typography>
-                <Typography color="text.secondary" variant="body2">
-                  Due {new Date(h.dueDate).toLocaleDateString()} | Grade {h.grade}
-                </Typography>
-              </Box>
-              {isStudent && (
-                <Box sx={{ textAlign: 'right' }}>
-                  <Chip
-                    size="small"
-                    label={h.status === 'completed' ? 'Done' : 'Pending'}
-                    color={h.status === 'completed' ? 'success' : 'warning'}
-                    sx={{ mb: 1 }}
-                  />
-                  <br />
-                  <Button size="small" disabled={busyId === h._id} onClick={() => handleToggle(h)}>
-                    {h.status === 'completed' ? 'Undo' : 'Mark done'}
-                  </Button>
-                </Box>
-              )}
+      {visible.map((h) => (
+        <Card key={h._id} sx={{ p: 2, mb: 1.5 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+            <Box>
+              <Typography fontWeight={600}>{h.subject} - {h.title}</Typography>
+              <Typography color="text.secondary" variant="body2">
+                Due {new Date(h.dueDate).toLocaleDateString()} | Grade {h.grade}
+              </Typography>
             </Box>
-          </Card>
-        ))}
-      </Box>
+
+            {isTeacher && (
+              <Box sx={{ textAlign: 'right' }}>
+                <Chip
+                  size="small"
+                  color="primary"
+                  variant="outlined"
+                  label={`Completed: ${h.completedCount} / ${h.totalStudents}`}
+                />
+                <br />
+                <Button size="small" onClick={() => setOpenId(openId === h._id ? '' : h._id)}>
+                  {openId === h._id ? 'Hide students' : 'View students'}
+                </Button>
+              </Box>
+            )}
+
+            {isStudent && (
+              <Box sx={{ textAlign: 'right' }}>
+                <Chip
+                  size="small"
+                  label={h.status === 'completed' ? 'Done' : 'Pending'}
+                  color={h.status === 'completed' ? 'success' : 'warning'}
+                  sx={{ mb: 1 }}
+                />
+                <br />
+                <Button size="small" disabled={busyId === h._id} onClick={() => handleToggle(h)}>
+                  {h.status === 'completed' ? 'Undo' : 'Mark done'}
+                </Button>
+              </Box>
+            )}
+          </Box>
+
+          {isTeacher && openId === h._id && <ProgressList homeworkId={h._id} />}
+        </Card>
+      ))}
     </Box>
   );
 }

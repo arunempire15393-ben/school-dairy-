@@ -17,3 +17,7 @@ export async function getChildrenHomework() {
   const res = await api.get('/homework/children');
   return res.data;
 }
+export async function getProgress(id) {
+  const res = await api.get(`/homework/${id}/progress`);
+  return res.data;
+}

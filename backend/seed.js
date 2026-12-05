@@ -42,6 +42,10 @@ async function run() {
     email: 'alex@school.com', password: 'Student123',
     name: 'Alex', role: 'student', grade: '8',
   });
+    await saveUser({
+    email: 'sam@school.com', password: 'Student123',
+    name: 'Sam', role: 'student', grade: '8',
+  });
 
   await saveUser({
     email: 'parent@school.com', password: 'Parent123',
